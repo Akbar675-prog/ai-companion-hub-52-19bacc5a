@@ -1,4 +1,5 @@
 - [x] Explain why the welcome greeting appears with AI answers and prevent unsolicited profile-driven greetings.
 - [x] Make supported GenUI markup render reliably, including interactive controls and image cards.
 - [x] Fix GenUI image search/loading and verify images can resolve when a configured key is available.
-- [x] Run focused tests and inspect the preview/build diagnostics.
+- [x] Run focused regression tests, audit all chat paths, and verify markup/images in preview.
+- [ ] Verify a live AI response after the OpenRouter key is replaced; the current key returns 401 "User not found".

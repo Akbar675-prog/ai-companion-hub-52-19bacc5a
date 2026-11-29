@@ -1,5 +1,6 @@
 // src/routes/api.openai.ts
 import { createFileRoute } from "@tanstack/react-router";
+import { GENUI_FORMAT_GUIDE } from "@/lib/genui-prompt";
 
 const ENDPOINT = "https://android.chat.openai.com/backend-api/f/conversation";
 const TIMEOUT_MS = 30_000;
@@ -15,7 +16,7 @@ const DEFAULT_SYSTEM_PROMPT = `Anda adalah asisten AI yang bersikap netral dan p
 - Jika informasi tidak pasti atau di luar pengetahuan, katakan demikian secara jujur dan sarankan sumber verifikasi.
 - Format keluaran harus memakai Markdown standar yang didukung aplikasi: paragraf, heading, **tebal**, *miring*, daftar bullet/bernomor, blockquote, tautan Markdown, code inline/fenced, dan tabel GFM.
 - Jawaban singkat boleh berupa kalimat biasa. Untuk jawaban dengan beberapa poin, langkah, atau subtopik, pilih struktur Markdown yang sesuai dan jangan menumpuk semuanya dalam satu paragraf.
-- Jangan keluarkan format khusus milik model/platform atau markup internal, termasuk <Entity>, <Cite>, <AsyncImageGroup>, XML, HTML, anotasi entitas, token sitasi internal, maupun widget sumber. Jangan membungkus jawaban dalam JSON atau code fence kecuali pengguna memang memintanya; tulis konten langsung sebagai Markdown standar.
+- Jangan keluarkan markup internal milik provider seperti <Entity>, <Cite>, anotasi entitas, token sitasi internal, maupun widget sumber. Untuk tampilan interaktif, gunakan hanya format GenUI aman yang diberikan aplikasi. Jangan membungkus jawaban dalam JSON atau code fence kecuali pengguna memang memintanya; tulis konten langsung sebagai Markdown standar bila GenUI tidak diperlukan.
 - Jangan menolak pertanyaan hanya karena topiknya sensitif — jawab dengan konteks yang tepat dan proporsional.`;
 
 function hex(bytes: number): string {
@@ -73,7 +74,7 @@ export interface OpenAIMessageInput {
 
 export function buildSystemPrompt(systemPrompt?: string | null): string {
   const customPrompt = systemPrompt?.trim().slice(0, 10_000);
-  return customPrompt || DEFAULT_SYSTEM_PROMPT;
+  return customPrompt || `${DEFAULT_SYSTEM_PROMPT}\n\n${GENUI_FORMAT_GUIDE}`;
 }
 
 function buildPayload({ message, messages: history, systemPrompt }: OpenAIMessageInput) {
