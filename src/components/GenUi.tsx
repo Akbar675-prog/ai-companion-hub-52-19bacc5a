@@ -205,7 +205,7 @@ function Radio({ value, children }: { value: unknown; children: ReactNode }) {
 
 /* ───────────────────── AsyncImage ───────────────────── */
 
-function AsyncImageView({ query, ratio, width, maxWidth, radius, fill, alt }: {
+function AsyncImageView({ query, ratio, width, maxWidth, radius, fill, alt, inlineInRow = false }: {
   query: string;
   ratio?: string;
   width?: unknown;
@@ -213,6 +213,7 @@ function AsyncImageView({ query, ratio, width, maxWidth, radius, fill, alt }: {
   radius?: string;
   fill?: boolean;
   alt?: string;
+  inlineInRow?: boolean;
 }) {
   const searchImages = useServerFn(searchGenUiImagesFn);
   const resolver = useMemo(() => createSerperResolver(searchImages), [searchImages]);
@@ -228,13 +229,21 @@ function AsyncImageView({ query, ratio, width, maxWidth, radius, fill, alt }: {
     return () => { off = true; };
   }, [query, ratio, resolver]);
 
+  const requestedWidth = cssSize(width);
+  const boundedRowWidth =
+    typeof requestedWidth === "number"
+      ? `min(40%, ${requestedWidth}px)`
+      : typeof requestedWidth === "string" && !/^(?:auto|fit-content|max-content|min-content)$/i.test(requestedWidth)
+        ? `min(40%, ${requestedWidth})`
+        : "40%";
   const style: CSSProperties = fill
     ? { width: "100%", height: "100%" }
     : {
-        width: cssSize(width) ?? "100%",
-        maxWidth: cssSize(maxWidth),
+        width: inlineInRow ? boundedRowWidth : requestedWidth ?? "100%",
+        maxWidth: cssSize(maxWidth) ?? (inlineInRow ? "10rem" : undefined),
         aspectRatio: ratio ? ratio.replace(":", "/") : "1 / 1",
         flexShrink: 0,
+        minWidth: 0,
         alignSelf: "flex-start", // cegah bingkai melar saat baris memakai align stretch
       };
 
@@ -255,7 +264,7 @@ function AsyncImageView({ query, ratio, width, maxWidth, radius, fill, alt }: {
         <img
           src={src}
           alt={alt || query}
-          loading="lazy"
+          loading="eager"
           onLoad={() => setLoaded(true)}
           onError={() => {
             invalidateImage(query, ratio);
@@ -277,7 +286,7 @@ function isRunNode(n: GNode) {
   return n.t === "text" || n.t === "expr";
 }
 
-function renderChildren(nodes: GNode[], scope: Scope, mode: Mode, key: string): ReactNode[] {
+function renderChildren(nodes: GNode[], scope: Scope, mode: Mode, key: string, imageInRow = false): ReactNode[] {
   const out: ReactNode[] = [];
   let i = 0;
   while (i < nodes.length) {
@@ -313,19 +322,19 @@ function renderChildren(nodes: GNode[], scope: Scope, mode: Mode, key: string): 
         const inner: Scope = Object.assign(emptyScope(), scope);
         inner[n.item] = item;
         if (n.index) inner[n.index] = idx;
-        out.push(<Fragment key={`${key}.${i}.${idx}`}>{renderChildren(n.children, inner, mode, `${key}.${i}.${idx}`)}</Fragment>);
+        out.push(<Fragment key={`${key}.${i}.${idx}`}>{renderChildren(n.children, inner, mode, `${key}.${i}.${idx}`, imageInRow)}</Fragment>);
       });
       i++;
       continue;
     }
 
-    if (n.t === "el") out.push(renderEl(n, scope, `${key}.${i}`, mode));
+    if (n.t === "el") out.push(renderEl(n, scope, `${key}.${i}`, mode, imageInRow));
     i++;
   }
   return out;
 }
 
-function renderEl(n: Extract<GNode, { t: "el" }>, scope: Scope, key: string, mode: Mode): ReactNode {
+function renderEl(n: Extract<GNode, { t: "el" }>, scope: Scope, key: string, mode: Mode, imageInRow = false): ReactNode {
   const p = readProps(n.attrs, scope);
 
   switch (n.tag) {
@@ -334,14 +343,14 @@ function renderEl(n: Extract<GNode, { t: "el" }>, scope: Scope, key: string, mod
     case "stack":
       return (
         <div key={key} style={layoutStyle(p, "col")} className={boxClass(p)}>
-          {renderChildren(n.children, scope, "block", key)}
+          {renderChildren(n.children, scope, "block", key, imageInRow)}
         </div>
       );
 
     case "row":
       return (
         <div key={key} style={layoutStyle(p, "row")} className={boxClass(p)}>
-          {renderChildren(n.children, scope, "block", key)}
+          {renderChildren(n.children, scope, "block", key, true)}
         </div>
       );
 
@@ -386,6 +395,7 @@ function renderEl(n: Extract<GNode, { t: "el" }>, scope: Scope, key: string, mod
           maxWidth={p.maxWidth}
           radius={p.radius ? String(p.radius) : undefined}
           alt={p.alt ? String(p.alt) : undefined}
+          inlineInRow={imageInRow}
         />
       );
 

@@ -209,7 +209,7 @@ function CitationPill({
         src={faviconOf(source.link)}
         alt=""
         className="size-3.5 shrink-0 rounded-full bg-background"
-        loading="lazy"
+        loading="eager"
       />
       <span className="truncate">{siteNameOf(source)}</span>
       <span className="shrink-0 text-muted-foreground">+ {index}</span>
