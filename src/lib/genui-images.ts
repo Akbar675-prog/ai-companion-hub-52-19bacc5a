@@ -88,7 +88,18 @@ export function createSerperResolver(searchImages: SearchImageFn): ImageResolver
     }
 
     const { originals, thumbs } = await searchImages({ data: { query, ratio } });
-    const url = (await firstOk(originals)) ?? (await firstOk(thumbs));
+    let url = (await firstOk(originals)) ?? (await firstOk(thumbs));
+    if (!url) {
+      const fallbackQuery = query
+        .replace(/\b(?:official|game|cover|artwork|art|image|picture|photo|wallpaper)\b/gi, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 200);
+      if (fallbackQuery && fallbackQuery !== query) {
+        const fallback = await searchImages({ data: { query: fallbackQuery, ratio } });
+        url = (await firstOk(fallback.originals)) ?? (await firstOk(fallback.thumbs));
+      }
+    }
     if (url) writeCache(key, url);
     return url;
   };
