@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { evalExpr, splitGenUI } from "../src/lib/genui";
+import { evalExpr, inferGenUIImageQueries, splitGenUI } from "../src/lib/genui";
 
 const response = `## Pilihan game
 
@@ -48,5 +48,19 @@ describe("GenUI answer markup", () => {
     expect(typeof action).toBe("function");
     if (typeof action === "function") action();
     expect(issuedTurn).toBe("Cari Android genre RPG");
+  });
+
+  test("fills provider image refs from the nearby entity label", () => {
+    const answer = '**1. <Entity value="PUBG MOBILE" category="video_game"/>**\n<AsyncImage ref="turn1image0" aspectRatio="5:4"/>';
+
+    expect(inferGenUIImageQueries(answer)).toContain(
+      '<AsyncImage query="PUBG MOBILE official cover artwork" ref="turn1image0"',
+    );
+  });
+
+  test("preserves explicit image search queries", () => {
+    const answer = '<AsyncImage query="Minecraft cover" aspectRatio="3:4"/>';
+
+    expect(inferGenUIImageQueries(answer)).toBe(answer);
   });
 });

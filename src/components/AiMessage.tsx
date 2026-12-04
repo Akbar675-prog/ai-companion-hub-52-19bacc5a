@@ -13,7 +13,7 @@ import { speakAiTextFn } from "@/lib/ai-speech.functions";
 
 // ── GenUI (box, row, AsyncImage, radio-group, button, dst.) ──
 import { GenUiBlock } from "@/components/GenUi";
-import { genUiStart, splitGenUI, toPlainText } from "@/lib/genui";
+import { genUiStart, inferGenUIImageQueries, splitGenUI, toPlainText } from "@/lib/genui";
 
 function SourcesSheet({
   sources,
@@ -219,7 +219,7 @@ function CitationPill({
 
 // Catatan: tag <AsyncImageGroup> TIDAK lagi dihapus di sini — sekarang dirender oleh GenUI.
 function cleanAnswerMarkup(text: string) {
-  return text
+  return inferGenUIImageQueries(text)
     .replace(/<Entity\s+value="([^"]*)"[^>]*\s*\/>/g, "$1")
     .replace(/<Cite\b[^>]*\s*\/>/g, "");
 }

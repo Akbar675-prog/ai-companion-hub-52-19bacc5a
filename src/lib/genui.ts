@@ -297,6 +297,36 @@ export function toPlainText(text: string): string {
     .join("\n\n");
 }
 
+/** Fill provider-style image tags from the nearby item label when no search query is supplied. */
+export function inferGenUIImageQueries(text: string): string {
+  return text.replace(/<AsyncImage\b([^>]*?)(\/?>)/gi, (tag, attrs: string, close: string, offset: number) => {
+    if (/\bquery\s*=/i.test(attrs)) return tag;
+
+    const before = text.slice(0, offset);
+    let subject = "";
+    for (const match of before.matchAll(/<Entity\s+value=(?:"([^"]*)"|'([^']*)')[^>]*\/?>/gi)) {
+      subject = match[1] ?? match[2] ?? "";
+    }
+
+    if (!subject) {
+      const heading = before
+        .split(/\r?\n/)
+        .reverse()
+        .find((line) => /^\s*(?:\*\*)?\d+[.)]\s+/.test(line) || /^\s*#{1,3}\s+/.test(line));
+      subject = (heading ?? "")
+        .replace(/<[^>]*>/g, " ")
+        .replace(/[*#_`]/g, " ")
+        .replace(/^\s*\d+[.)]\s*/, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    subject = subject.replace(/["<>]/g, "").slice(0, 100).trim();
+    if (!subject) return tag;
+    return `<AsyncImage query="${subject} official cover artwork"${attrs}${close}`;
+  });
+}
+
 /* ───────────────────── Evaluator ekspresi aman ───────────────────── */
 
 type E =
