@@ -2,7 +2,7 @@
 - [x] Make supported GenUI markup render reliably, including interactive controls and image cards.
 - [x] Fix GenUI image search/loading and verify images can resolve when a configured key is available.
 - [x] Run focused regression tests, audit all chat paths, and verify markup/images in preview.
-- [ ] Fix mobile GenUI image rows so images stay bounded and adjacent text remains readable.
-- [ ] Reduce unnecessary interactive markup and prevent repetitive, oversized answer layouts.
-- [ ] Verify image rendering and the affected chat presentation in the preview.
+- [x] Fix mobile GenUI image rows so images stay bounded and adjacent text remains readable.
+- [x] Reduce unnecessary interactive markup and prevent repetitive, oversized answer layouts.
+- [x] Verify image rendering and the affected chat presentation in the preview.
 - [ ] Verify a live AI response after the OpenRouter key is replaced; the current key returns 401 "User not found".
