@@ -30,7 +30,7 @@ export function DownloadLinkNotice() {
     <aside
       aria-labelledby="download-link-notice-title"
       aria-live="polite"
-      className="fixed inset-x-0 bottom-0 z-[60] px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-5"
+      className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-5"
     >
       <div className="m3-shadow-2 mx-auto flex max-w-3xl items-start gap-3 rounded-3xl border border-border/80 bg-card/95 p-4 backdrop-blur-xl sm:items-center sm:gap-4 sm:px-5">
         <span className="mt-0.5 inline-flex size-10 shrink-0 items-center justify-center rounded-2xl bg-primary-container text-on-primary-container sm:mt-0">

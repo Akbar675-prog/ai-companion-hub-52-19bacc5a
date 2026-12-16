@@ -1,11 +1,21 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
-import { Plus, Download, Gem, Sparkles, Clock, Package, Search, ArrowRight } from "lucide-react";
+import { Plus, Download, Gem, Sparkles, Clock, Package, Search, ArrowRight, Megaphone } from "lucide-react";
+import { useState } from "react";
 import { z } from "zod";
 import { listAppsFn, type AppListItem } from "@/lib/apps.functions";
 import { versionLabel } from "@/lib/metadata.functions";
 import { AppHeader } from "@/components/AppHeader";
 import { AppIcon } from "@/components/AppIcon";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useT } from "@/lib/i18n";
 import { currentHost, isStatusHost } from "@/lib/status-host";
 
@@ -27,7 +37,21 @@ export const Route = createFileRoute("/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(appsQuery),
   component: Home,
   head: () => ({
-    meta: [{ property: "og:url", content: "https://galileomodapk.visora.my.id" }],
+    meta: [
+      { title: "Galileo M.A. — Katalog Mod APK" },
+      {
+        name: "description",
+        content: "Jelajahi katalog aplikasi Galileo M.A., lihat detail dan versi terbaru sebelum mengunduh.",
+      },
+      { property: "og:title", content: "Galileo M.A. — Katalog Mod APK" },
+      {
+        property: "og:description",
+        content: "Jelajahi katalog aplikasi Galileo M.A. dan lihat informasi terbaru setiap aplikasi.",
+      },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://galileomodapk.visora.my.id" },
+      { name: "twitter:card", content: "summary" },
+    ],
     links: [{ rel: "canonical", href: "https://galileomodapk.visora.my.id/" }],
   }),
   errorComponent: ({ error }) => (
@@ -63,6 +87,7 @@ function isNew(iso?: string): boolean {
 
 function Home() {
   const t = useT();
+  const [announcementOpen, setAnnouncementOpen] = useState(true);
   const { data: apps } = useSuspenseQuery(appsQuery);
   const { q } = Route.useSearch();
   const keyword = (q ?? "").trim().toLowerCase();
@@ -80,6 +105,28 @@ function Home() {
 
   return (
     <div className="min-h-screen bg-background">
+      <Dialog open={announcementOpen} onOpenChange={setAnnouncementOpen}>
+        <DialogContent className="max-w-lg gap-5 rounded-2xl border-border/80 p-6 shadow-2xl sm:p-7">
+          <DialogHeader className="gap-3 text-left">
+            <span className="inline-flex size-11 items-center justify-center rounded-xl bg-primary-container text-on-primary-container">
+              <Megaphone aria-hidden="true" className="size-5" />
+            </span>
+            <DialogTitle className="font-display text-2xl">Anouncement</DialogTitle>
+            <DialogDescription className="text-[15px] leading-relaxed text-foreground/80">
+              Halo, para penggemar Galileo M.A.! Kami membawa kabar yang cukup berat. Layanan kami
+              menerima surat pemberitahuan pelanggaran dari Google, sehingga untuk saat ini kami
+              harus menghentikan operasional layanan. Kami mungkin tetap mengunggah APK mod, tetapi
+              pembaruannya tidak akan sesering sebelumnya. Terima kasih atas dukungan dan
+              kebersamaan kalian selama ini.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button className="w-full sm:w-auto" onClick={() => setAnnouncementOpen(false)}>
+              Saya mengerti
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       <AppHeader />
 
       <header className="relative px-4 pb-8 pt-6 sm:px-6 md:pb-10 md:pt-8">
